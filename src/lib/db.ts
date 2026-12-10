@@ -81,7 +81,7 @@ export type Settings = {
 };
 
 const DEFAULT_SITE: Site = {
-  contactEmail: "abo@pointchablais.ch",
+  contactEmail: "info@pointchablais.ch",
   address: "Rue Centrale 9, 1892 Lavey-Village",
   heroTitle: "Le journal qui réunit Aigle, Bex et le Chablais.",
   phone: "",

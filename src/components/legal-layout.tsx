@@ -34,7 +34,7 @@ export default function LegalLayout({ title, children }: { title: string; childr
         {children}
       </div>
       <footer>
-        Le Point Chablais · Rue Centrale 9, 1892 Lavey-Village · <a href="mailto:zoe@pointchablais.ch">zoe@pointchablais.ch</a>
+        Le Point Chablais · Rue Centrale 9, 1892 Lavey-Village · <a href="mailto:info@pointchablais.ch">info@pointchablais.ch</a>
       </footer>
     </main>
   );

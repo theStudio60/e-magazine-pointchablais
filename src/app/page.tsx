@@ -226,7 +226,7 @@ __OFFRES__
     </div>
   </div>
   <div class="wrap foot-bottom">
-    © 2026 Le Point Chablais<span class="sep">·</span><a href="/conditions-vente">Conditions de vente</a><span class="sep">·</span><a href="/conditions-abonnement">Conditions d'abonnement</a><span class="sep">·</span><a href="/confidentialite">Politique de confidentialité</a>
+    © 2026 Le Point Chablais<span class="sep">·</span><a href="/conditions-vente">Conditions de vente</a><span class="sep">·</span><a href="/conditions-abonnement">Conditions d'abonnement</a><span class="sep">·</span><a href="/confidentialite">Politique de confidentialité</a><span class="sep">·</span><a href="mailto:info@pointchablais.ch">info@pointchablais.ch</a>
   </div>
 </footer>
 

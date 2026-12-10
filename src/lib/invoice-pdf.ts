@@ -20,7 +20,7 @@ export async function invoicePdf(inv: Invoice, user: User, site: Site): Promise<
   const right = 545;
   const chf = (c: number) => `CHF ${(c / 100).toFixed(2)}`;
   const date = new Date(inv.date).toLocaleDateString("fr-CH");
-  const email = site.contactEmail || "abo@pointchablais.ch";
+  const email = "facturation@pointchablais.ch";
 
   const T = (t: string, x: number, y: number, size: number, f = font, color = ink) => page.drawText(t, { x, y, size, font: f, color });
   const TR = (t: string, xr: number, y: number, size: number, f = font, color = ink) => {

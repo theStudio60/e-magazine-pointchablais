@@ -12,7 +12,7 @@ export default function Page() {
       <p>L&apos;abonnement est reconduit automatiquement à chaque échéance (mensuelle ou annuelle) jusqu&apos;à résiliation par l&apos;abonné.</p>
 
       <h2>3. Résiliation</h2>
-      <p>L&apos;abonné peut résilier à tout moment depuis son espace personnel ou en écrivant à zoe@pointchablais.ch. La résiliation prend effet à la fin de la période déjà payée ; aucun remboursement au prorata n&apos;est effectué, sauf disposition légale contraire.</p>
+      <p>L&apos;abonné peut résilier à tout moment depuis son espace personnel ou en écrivant à abo@pointchablais.ch. La résiliation prend effet à la fin de la période déjà payée ; aucun remboursement au prorata n&apos;est effectué, sauf disposition légale contraire.</p>
 
       <h2>4. Compte et accès</h2>
       <p>L&apos;accès est strictement personnel. L&apos;abonné est responsable de la confidentialité de ses identifiants. Le partage du compte n&apos;est pas autorisé.</p>
