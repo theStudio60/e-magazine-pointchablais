@@ -15,6 +15,10 @@ export const PATCH = safe(async (req: Request, ctx: { params: Promise<{ id: stri
   if (id === admin.id && body.role === "user") {
     return NextResponse.json({ error: "Vous ne pouvez pas retirer vos propres droits d'administrateur." }, { status: 400 });
   }
+  // Activation « bénévole » : accès 12 mois offert, sans facture. Se déclenche uniquement
+  // avec un passage à l'état actif ; l'activation payante normale reste inchangée.
+  const benevole = body.benevole === true;
+
   const patch: Record<string, unknown> = {};
   if (body.status === "active" || body.status === "inactive") patch.status = body.status;
   if (body.plan === "mensuel" || body.plan === "annuel" || body.plan === null) patch.plan = body.plan;
@@ -26,14 +30,15 @@ export const PATCH = safe(async (req: Request, ctx: { params: Promise<{ id: stri
   if (willActivate) {
     const d = new Date();
     patch.currentPeriodEnd = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()).toISOString();
-    patch.paymentMethod = "Activé par l'admin";
+    patch.paymentMethod = benevole ? "Bénévole" : "Activé par l'admin";
   }
   const u = await updateUser(id, patch);
-  if (u && willActivate) {
+  // Pas de facture pour un bénévole : accès offert.
+  if (u && willActivate && !benevole) {
     const pack = await getPack(u.plan || "annuel");
     await createInvoice(u, pack?.price ?? 0, u.plan || "annuel", "paye");
   }
-  await addLog(admin.email, "Membre modifié", `${target.email} → ${JSON.stringify(patch)}`);
+  await addLog(admin.email, benevole && willActivate ? "Membre activé (bénévole)" : "Membre modifié", `${target.email} → ${JSON.stringify(patch)}`);
   return NextResponse.json({ ok: true });
 });
 

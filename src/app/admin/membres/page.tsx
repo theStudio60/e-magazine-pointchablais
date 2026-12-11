@@ -5,7 +5,7 @@ import { call, postJson } from "@/lib/admin-fetch";
 import { Icon, StatCard, initials } from "../icons";
 import { useConfirm } from "../confirm";
 
-type U = { id: string; email: string; name: string; subscriberNo: string; role: string; plan: string | null; status: string; currentPeriodEnd: string | null; createdAt?: string; blocked?: boolean };
+type U = { id: string; email: string; name: string; subscriberNo: string; role: string; plan: string | null; status: string; currentPeriodEnd: string | null; createdAt?: string; blocked?: boolean; paymentMethod?: string };
 type Stats = { total: number; actifs: number; inactifs: number; nouveaux: number };
 type Data = { items: U[]; total: number; pages: number; stats: Stats };
 type MenuState = { u: U; x: number; top?: number; bottom?: number };
@@ -85,6 +85,15 @@ export default function Membres() {
     const id = u.id;
     const r = await call(`/api/admin/users/${id}`, { method: "DELETE" });
     if (r.ok) { flash("Membre supprimé."); setSel((s) => s.filter((x) => x !== id)); load(); } else flash(r.error, false);
+  }
+  async function activateBenevole(u: U) {
+    setMenu(null);
+    const ok = await confirm({
+      title: "Activer ce compte en bénévole ?",
+      message: <><b>{u.name || u.email}</b> aura accès aux numéros pendant <b>12 mois</b>, sans qu&apos;aucune facture ne soit créée (paiement marqué « Bénévole »).</>,
+      confirmLabel: "Activer en bénévole",
+    });
+    if (ok) await patch(u.id, { status: "active", blocked: false, benevole: true });
   }
   async function deactivateOne(u: U) {
     setMenu(null);
@@ -231,7 +240,9 @@ export default function Membres() {
                 <td style={{ fontWeight: 500 }}>{cap(u.plan)}</td>
                   <td>{u.blocked
                   ? <span className="pill i" style={{ background: "#fdeceb", color: "#b3261e" }}>Suspendu</span>
-                  : <span className={"pill " + (u.status === "active" ? "a" : "i")}>{u.status === "active" ? "Actif" : "Inactif"}</span>}</td>
+                  : <span className={"pill " + (u.status === "active" ? "a" : "i")}>{u.status === "active" ? "Actif" : "Inactif"}</span>}
+                  {u.status === "active" && !u.blocked && u.paymentMethod === "Bénévole" &&
+                    <span className="pill" style={{ marginLeft: 6, background: "#f3e8ff", color: "#7e22ce" }}>Bénévole</span>}</td>
                 <td style={{ textAlign: "right" }}>
                   <button className="kebab" aria-label="Actions" onClick={(e) => openMenu(e, u)}><Icon name="dots" size={20} /></button>
                 </td>
@@ -254,7 +265,10 @@ export default function Membres() {
         <div className="menu" style={{ left: menu.x, top: menu.top, bottom: menu.bottom }} onClick={(e) => e.stopPropagation()}>
           {menu.u.status === "active"
             ? <button onClick={() => deactivateOne(menu.u)}><Icon name="userX" size={17} /> Désactiver</button>
-            : <button onClick={() => patch(menu.u.id, { status: "active", blocked: false })}><Icon name="userCheck" size={17} /> Activer</button>}
+            : <>
+                <button onClick={() => patch(menu.u.id, { status: "active", blocked: false })}><Icon name="userCheck" size={17} /> Activer (payant)</button>
+                <button onClick={() => activateBenevole(menu.u)}><Icon name="userCheck" size={17} /> Activer en bénévole</button>
+              </>}
           <hr />
           <div className="lab">Formule</div>
           {([["mensuel", "Mensuel"], ["annuel", "Annuel"], [null, "Aucune"]] as const).map(([k, l]) => (
