@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import LogoutButton from "./logout-button";
 import SubscribeButtons from "./subscribe-buttons";
 import InvoicesList from "./invoices-list";
+import { isPaperPack } from "@/lib/address";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -182,12 +183,12 @@ export default async function Espace({
           ) : active ? (
             <div className="panel">
               <p className="subtype">
-                Abonnement {planName} (numérique)
+                Abonnement {planName}{isPaperPack(user.plan || "") ? "" : " (numérique)"}
                 <span className="chip"><span className="dot"></span>Actif</span>
               </p>
               <div className="subrow"><span className="k">Date de fin d&apos;abonnement</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
               <div className="subrow"><span className="k">Méthode de paiement</span><span className="v">{user.paymentMethod || "—"}</span></div>
-              <div className="subrow"><span className="k">Abonnement payé jusqu&apos;au</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
+              <div className="subrow"><span className="k">{user.paymentMethod === "Bénévole" ? "Accès offert jusqu’au" : "Abonnement payé jusqu’au"}</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
             </div>
           ) : (
             <div className="panel">
