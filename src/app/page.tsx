@@ -1,4 +1,5 @@
 import { getSettings, type Pack } from "@/lib/db";
+import { isPaperPack } from "@/lib/address";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,20 @@ const HTML = `
   .illus .plus{position:absolute;left:calc(50% - 96px);bottom:34px;width:30px;height:30px;border-radius:50%;
     background:var(--mauve);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;
     box-shadow:0 10px 20px -8px rgba(156,107,145,.9);z-index:3}
+
+  /* formules groupées (modèle Riviera Chablais) : lignes durée / prix + un seul bouton */
+  .card form{display:flex;flex-direction:column;flex:1;margin:0}
+  .opts{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+  .opt:hover{border-color:#b9c7cc}
+  .opt input{accent-color:var(--blue);width:17px;height:17px;margin:0;flex:0 0 auto}
+  .opt .d{flex:1;font-size:15px;color:var(--ink)}
+  .opt .d small{display:block;color:var(--muted);font-size:12.5px}
+  .opt .p{font-weight:700;font-size:17px;color:var(--blue-ink);white-space:nowrap}
+  .opt:has(input:checked){border-color:var(--blue);background:#f2f8fa}
+  .card.feat .opt:has(input:checked){border-color:var(--mauve);background:#faf4f8}
+  .card.feat .opt input{accent-color:var(--mauve)}
+  .card.feat .opt .p{color:var(--mauve-deep)}
 
   /* recommended */
   .card.feat{border:1.5px solid var(--mauve);box-shadow:0 24px 50px -30px rgba(125,80,116,.55)}
@@ -256,35 +271,45 @@ const ILLUS_DUO = `<div class="illus duo">
         <span class="plus">+</span>
       </div>`;
 
-// Textes de vente par défaut : ceux d'origine pour « mensuel » / « annuel », une liste neutre pour les nouveaux packs.
-// Si la description / les avantages sont remplis dans Admin → Packs, ce sont eux qui s'affichent.
-const FEATS_MENSUEL = ["Le journal complet en numérique", "Lecture sur tous vos écrans", "Sans engagement"];
-const FEATS_ANNUEL = ["Tout le mensuel, à prix réduit", "Accès aux éditions précédentes", "Deux mois offerts sur l'année"];
-const FEATS_MONTH = ["Le journal complet en numérique", "Lecture sur tous vos écrans", "Résiliable à tout moment"];
-const FEATS_YEAR = ["Le journal complet en numérique", "Lecture sur tous vos écrans", "Accès aux éditions précédentes"];
+// Regroupement en 2 offres, comme Riviera Chablais : « Papier + numérique » puis « Numérique uniquement ».
+// Chaque offre liste ses durées (packs actifs) avec un seul bouton « Commander » (formulaire GET, sans JavaScript).
+const FEATS_NUM = ["Le journal complet en numérique", "Lecture sur tous vos écrans", "Accès aux éditions précédentes"];
+const FEATS_PAPIER = ["Le journal livré chez vous chaque mois", "Accès numérique inclus", "Lecture sur tous vos écrans"];
 
-type PackText = Pack & { description?: string; features?: string[] };
-
-function card(p: PackText): string {
-  const year = p.interval === "year";
-  const feat = !!p.recommended;
-  const custom = (p.features ?? []).map((f) => String(f).trim()).filter(Boolean);
-  const defaults = p.key === "mensuel" ? FEATS_MENSUEL : p.key === "annuel" ? FEATS_ANNUEL : year ? FEATS_YEAR : FEATS_MONTH;
-  const feats = custom.length ? custom : defaults;
-  const label = p.key === "mensuel" ? "Choisir le mensuel" : p.key === "annuel" ? "Choisir l'annuel" : "Choisir cette formule";
-  const desc = String(p.description ?? "").trim();
-  const per = desc ? esc(desc) : year ? `Soit environ ${(p.price / 1200).toFixed(2)} CHF par mois` : "Facturé chaque mois";
+function groupCard(title: string, packs: Pack[], paper: boolean, feat: boolean): string {
+  const sorted = [...packs].sort((a, b) => (a.interval === b.interval ? a.price - b.price : a.interval === "month" ? -1 : 1));
+  const checked = sorted.find((p) => p.recommended) || sorted[sorted.length - 1];
+  const rows = sorted
+    .map((p) => {
+      const year = p.interval === "year";
+      const label = year ? "12 mois" : "1 mois";
+      const hint = year
+        ? p.key === "annuel"
+          ? "Deux mois offerts"
+          : `Soit environ ${(p.price / 1200).toFixed(2)} CHF par mois`
+        : "Sans engagement";
+      return `<li><label class="opt">
+            <input type="radio" name="plan" value="${esc(p.key)}"${p === checked ? " checked" : ""}>
+            <span class="d">${label}<small>${hint}</small></span>
+            <span class="p">CHF ${amount(p.price)}${Number.isInteger(p.price / 100) ? ".-" : ""}</span>
+          </label></li>`;
+    })
+    .join("\n          ");
+  const feats = paper ? FEATS_PAPIER : FEATS_NUM;
   return `
     <div class="card${feat ? " feat" : ""}">
       ${feat ? '<span class="ribbon">Recommandé</span>' : ""}
-      ${year ? ILLUS_DUO : ILLUS_PHONE}
-      <p class="plan">${esc(p.name)}</p>
-      <div class="price"><span class="amt">${amount(p.price)}</span><span class="cur">${year ? "CHF/an" : "CHF/mois"}</span></div>
-      <p class="per">${per}</p>
-      <ul class="feats">
-        ${feats.map((f) => `<li>${check(feat)}${esc(f)}</li>`).join("\n        ")}
-      </ul>
-      <a class="btn ${feat ? "btn-mauve" : "btn-blue"}" href="/inscription?plan=${encodeURIComponent(p.key)}">${label}</a>
+      ${paper ? ILLUS_DUO : ILLUS_PHONE}
+      <p class="plan">${esc(title)}</p>
+      <form action="/inscription" method="get">
+        <ul class="opts">
+          ${rows}
+        </ul>
+        <ul class="feats">
+          ${feats.map((f) => `<li>${check(feat)}${esc(f)}</li>`).join("\n          ")}
+        </ul>
+        <button type="submit" class="btn ${feat ? "btn-mauve" : "btn-blue"}">Commander</button>
+      </form>
     </div>`;
 }
 
@@ -298,10 +323,16 @@ export default async function Home() {
   const { packs, site } = await getSettings();
   const list = packs.length ? packs : FALLBACK;
   const active = list.filter((p) => p.active);
-  const n = active.length;
-  const gridMax = n <= 1 ? 420 : n === 2 ? 820 : 1140;
+  const numerique = active.filter((p) => !isPaperPack(p.key));
+  const papier = active.filter((p) => isPaperPack(p.key));
+  const groups = [
+    papier.length ? groupCard("Papier + numérique", papier, true, papier.some((p) => p.recommended)) : "",
+    numerique.length ? groupCard("Numérique uniquement", numerique, false, numerique.some((p) => p.recommended)) : "",
+  ].filter(Boolean);
+  const n = groups.length;
+  const gridMax = n <= 1 ? 420 : 820;
   const offres = n
-    ? active.map(card).join("\n")
+    ? groups.join("\n")
     : '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">Aucune formule disponible pour le moment.</p>';
   // Titre d'accroche : celui des Paramètres (échappé), sinon le titre par défaut.
   const hero = String(site?.heroTitle ?? "").trim();
