@@ -189,9 +189,9 @@ const HTML = `
   </div>
   <div class="wrap hero-in">
     <div class="fade">
-      <span class="eye">Magazine mensuel · Abonnement numérique</span>
+      <span class="eye">Journal mensuel · Abonnement numérique</span>
       <h1>__HERO__</h1>
-      <p>Votre magazine régional paraît <b>chaque mois</b>- toute l'actualité d'Aigle, Bex et environs, en version numérique, à lire dès sa parution sur tous vos écrans.</p>
+      <p>Votre journal régional paraît <b>chaque mois</b>- toute l'actualité d'Aigle, Bex et environs, en version numérique, à lire dès sa parution sur tous vos écrans.</p>
     </div>
     <div class="cover-side fade" style="animation-delay:.15s">
       <div class="stage">

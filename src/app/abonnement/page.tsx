@@ -4,6 +4,7 @@ import { getUserById, getSettings } from "@/lib/db";
 import { redirect } from "next/navigation";
 import LogoutButton from "../espace/logout-button";
 import PayButton from "./pay-button";
+import { isPaperPack, parseAddress } from "@/lib/address";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -46,6 +47,7 @@ export default async function Abonnement({
     settings.packs.find((p) => p.active);
   if (!pack) redirect("/espace");
 
+  const paper = isPaperPack(pack.key);
   const prix = (pack.price / 100).toFixed(2);
   const par = pack.interval === "year" ? "an" : "mois";
 
@@ -71,13 +73,13 @@ export default async function Abonnement({
       <section className="blk">
         <div className="wrap">
           <div className="panel recap">
-            <div className="line"><span className="k">Formule</span><span className="v">Abonnement {pack.name.toLowerCase()} (numérique)</span></div>
+            <div className="line"><span className="k">Formule</span><span className="v">{paper ? `Abonnement ${pack.name.toLowerCase()}` : `Abonnement ${pack.name.toLowerCase()} (numérique)`}</span></div>
             <div className="line"><span className="k">Facturation</span><span className="v">Par {par}, renouvelé automatiquement</span></div>
             <div className="line"><span className="k">Abonné</span><span className="v">{user.name || user.email}</span></div>
             <div className="line"><span className="k total">Total</span><span className="v total">CHF {prix} / {par}</span></div>
             <p className="note">Sans engagement : résiliable à tout moment depuis votre espace. La résiliation prend effet à la fin de la période payée.</p>
 
-            <PayButton plan={pack.key} />
+            <PayButton plan={pack.key} needsAddress={paper} initialAddress={parseAddress(user.address)} />
           </div>
         </div>
       </section>
