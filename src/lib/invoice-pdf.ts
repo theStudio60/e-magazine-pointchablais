@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import fs from "fs/promises";
 import path from "path";
 import type { Invoice, User, Site } from "@/lib/db";
+import { isPaperPack } from "./address";
 
 export async function invoicePdf(inv: Invoice, user: User, site: Site): Promise<Buffer> {
   const pdf = await PDFDocument.create();
@@ -63,7 +64,7 @@ export async function invoicePdf(inv: Invoice, user: User, site: Site): Promise<
   T("Désignation", M + 12, ty, 10.5, bold, blue);
   TR("Montant", right - 12, ty, 10.5, bold, blue);
   ty -= 26;
-  T(`Abonnement ${inv.plan} (numérique)`, M + 12, ty, 11, font, ink);
+  T(isPaperPack(inv.plan) ? "Abonnement papier + numérique" : `Abonnement ${inv.plan} (numérique)`, M + 12, ty, 11, font, ink);
   TR(chf(inv.amount), right - 12, ty, 11, font, ink);
   ty -= 12;
   page.drawLine({ start: { x: M, y: ty }, end: { x: right, y: ty }, thickness: 1, color: line });
