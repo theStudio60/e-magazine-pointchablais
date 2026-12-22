@@ -226,7 +226,7 @@ __OFFRES__
     </div>
   </div>
   <div class="wrap foot-bottom">
-    © 2026 Le Point Chablais<span class="sep">·</span><a href="/conditions-vente">Conditions de vente</a><span class="sep">·</span><a href="/conditions-abonnement">Conditions d'abonnement</a><span class="sep">·</span><a href="/confidentialite">Politique de confidentialité</a><span class="sep">·</span><a href="mailto:info@pointchablais.ch">info@pointchablais.ch</a>
+    © 2026 Le Point Chablais<span class="sep">·</span><a href="/conditions-vente">Conditions de vente</a><span class="sep">·</span><a href="/conditions-abonnement">Conditions d'abonnement</a><span class="sep">·</span><a href="/confidentialite">Politique de confidentialité</a><span class="sep">·</span><a href="/mentions-legales">Mentions légales</a><span class="sep">·</span><a href="mailto:info@pointchablais.ch">info@pointchablais.ch</a>
   </div>
 </footer>
 
@@ -307,7 +307,7 @@ export default async function Home() {
   const hero = String(site?.heroTitle ?? "").trim();
   const heroHtml = hero ? esc(hero) : DEFAULT_HERO;
   // Réseaux sociaux : affichés seulement si renseignés dans Admin → Paramètres.
-  const FB = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h2.7l.4-3H13V9.1c0-.9.3-1.5 1.6-1.5H16V5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.3-3.8 3.9V11H7.5v3H10v8h3z"/></svg>`;
+  const FB = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877F2"/><path fill="#fff" d="M15.12 12.75l.44-2.86h-2.74V8.03c0-.78.38-1.55 1.61-1.55h1.25V4.05s-1.13-.19-2.22-.19c-2.26 0-3.74 1.37-3.74 3.85v2.18H7.46v2.86h2.51V21h3.09v-8.25h2.06z"/></svg>`;
   const IG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>`;
   const LI = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5.5a1.94 1.94 0 11-3.88 0 1.94 1.94 0 013.88 0zM3.56 8.5h3V21h-3V8.5zM9 8.5h2.88v1.71h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.59V21h-3v-5.37c0-1.28-.02-2.93-1.79-2.93-1.79 0-2.06 1.4-2.06 2.84V21H9V8.5z"/></svg>`;
   const socialLink = (url: string, lbl: string, svg: string) =>
