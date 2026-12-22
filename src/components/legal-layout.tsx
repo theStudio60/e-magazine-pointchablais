@@ -28,9 +28,6 @@ export default function LegalLayout({ title, children }: { title: string; childr
       </header>
       <div className="wrap">
         <h1>{title}</h1>
-        <div className="note">
-         
-        </div>
         {children}
       </div>
       <footer>

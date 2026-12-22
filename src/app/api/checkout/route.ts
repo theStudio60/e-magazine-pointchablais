@@ -4,6 +4,7 @@ import { getUserById, updateUser, getPack, createInvoice, addLog } from "@/lib/d
 import { sendMail, mails, appUrl } from "@/lib/mailer";
 import { stripe, stripeEnabled } from "@/lib/stripe";
 import type Stripe from "stripe";
+import { isPaperPack, validateAddress, formatAddress } from "@/lib/address";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,18 @@ export async function POST(req: Request) {
   const pack = await getPack(key);
   if (!pack || !pack.active) return NextResponse.json({ error: "Offre indisponible." }, { status: 400 });
   const origin = appUrl(siteOrigin(req));
+
+  // Formule avec papier : adresse de livraison obligatoire, enregistrée sur le compte.
+  if (isPaperPack(key)) {
+    const a = body?.address ?? {};
+    const err = validateAddress(a);
+    if (err) return NextResponse.json({ error: err }, { status: 400 });
+    const address = formatAddress({ street: String(a.street), zip: String(a.zip), city: String(a.city) });
+    if (address !== user.address) {
+      await updateUser(user.id, { address });
+      await addLog(user.email, "Adresse", "Adresse de livraison renseignée au paiement");
+    }
+  }
 
   if (stripeEnabled && stripe) {
     let customerId = user.stripeCustomerId;

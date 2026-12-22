@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { listUsers } from "@/lib/db";
+import { parseAddress } from "@/lib/address";
 
 export const runtime = "nodejs";
 
@@ -38,8 +39,10 @@ export async function GET(req: Request) {
   // Plus récents d'abord.
   members.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-  const head = ["N° abonné", "Nom", "E-mail", "Formule", "Statut", "Inscription", "Échéance"];
-  const body = members.map((u) => [
+  const head = ["N° abonné", "Nom", "E-mail", "Formule", "Statut", "Inscription", "Échéance", "Adresse", "NPA", "Localité"];
+  const body = members.map((u) => {
+    const a = parseAddress(u.address);
+    return [
     u.subscriberNo,
     u.name || "",
     u.email,
@@ -47,7 +50,11 @@ export async function GET(req: Request) {
     u.status === "active" ? "Actif" : "Inactif",
     fmt(u.createdAt),
     fmt(u.currentPeriodEnd),
-  ]);
+    a.street,
+    a.zip,
+    a.city,
+  ];
+  });
 
   // BOM + séparateur « ; » : s'ouvre proprement dans Excel (accents inclus).
   const lines = [head, ...body];
