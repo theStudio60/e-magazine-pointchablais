@@ -133,6 +133,7 @@ export default function Abonnements() {
           <option value="">Toutes les formules</option>
           <option value="mensuel">Mensuel</option>
           <option value="annuel">Annuel</option>
+          <option value="papier-numerique">Papier + numérique</option>
         </select>
         <select value={echeance} onChange={(e) => { setPage(1); setEcheance(e.target.value); }}>
           <option value="">Toutes les échéances</option>

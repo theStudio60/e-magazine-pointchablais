@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, safe } from "@/lib/admin";
+import { stripe } from "@/lib/stripe";
 import { updateUser, deleteUser, getUserById, getPack, createInvoice, addLog } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -21,7 +22,8 @@ export const PATCH = safe(async (req: Request, ctx: { params: Promise<{ id: stri
 
   const patch: Record<string, unknown> = {};
   if (body.status === "active" || body.status === "inactive") patch.status = body.status;
-  if (body.plan === "mensuel" || body.plan === "annuel" || body.plan === null) patch.plan = body.plan;
+  if (body.plan === null) patch.plan = null;
+  else if (typeof body.plan === "string" && (await getPack(body.plan))) patch.plan = body.plan;
   if (body.role === "admin" || body.role === "user") patch.role = body.role;
   if (typeof body.name === "string") patch.name = body.name;
   if (typeof body.blocked === "boolean") patch.blocked = body.blocked;
@@ -32,6 +34,9 @@ export const PATCH = safe(async (req: Request, ctx: { params: Promise<{ id: stri
     patch.currentPeriodEnd = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()).toISOString();
     patch.paymentMethod = benevole ? "Bénévole" : "Activé par l'admin";
   }
+  // Résiliation par l'admin : on arrête aussi le prélèvement Stripe (sinon l'abonné continuerait à payer).
+  const willDeactivate = patch.status === "inactive" && target.status === "active";
+  if (willDeactivate) await cancelStripeSubscription(target.stripeSubscriptionId, target.email, admin.email);
   const u = await updateUser(id, patch);
   // Pas de facture pour un bénévole : accès offert.
   if (u && willActivate && !benevole) {
@@ -48,7 +53,21 @@ export const DELETE = safe(async (_req: Request, ctx: { params: Promise<{ id: st
   const { id } = await ctx.params;
   if (id === admin.id) return NextResponse.json({ error: "Impossible de se supprimer soi-même." }, { status: 400 });
   const target = await getUserById(id);
+  if (target) await cancelStripeSubscription(target.stripeSubscriptionId, target.email, admin.email);
   await deleteUser(id);
   await addLog(admin.email, "Membre supprimé", target?.email || id);
   return NextResponse.json({ ok: true });
 });
+// Annule l'abonnement Stripe immédiatement (sans remboursement automatique). Sans effet si Stripe
+// n'est pas configuré ou si le membre n'a pas d'abonnement Stripe (bénévole, activation admin…).
+async function cancelStripeSubscription(subId: string | undefined, memberEmail: string, adminEmail: string) {
+  if (!stripe || !subId) return;
+  try {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    if (sub.status !== "canceled") await stripe.subscriptions.cancel(subId);
+    await addLog(adminEmail, "Abonnement Stripe annulé", `${memberEmail} (${subId})`);
+  } catch (err) {
+    console.error("[admin] annulation Stripe impossible :", err);
+    await addLog(adminEmail, "Annulation Stripe à vérifier", `${memberEmail} (${subId}) : à annuler dans le tableau de bord Stripe`);
+  }
+}

@@ -7,6 +7,7 @@ import LogoutButton from "./logout-button";
 import SubscribeButtons from "./subscribe-buttons";
 import InvoicesList from "./invoices-list";
 import { isPaperPack } from "@/lib/address";
+import ManageButton from "./manage-button";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -189,6 +190,7 @@ export default async function Espace({
               <div className="subrow"><span className="k">Date de fin d&apos;abonnement</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
               <div className="subrow"><span className="k">Méthode de paiement</span><span className="v">{user.paymentMethod || "—"}</span></div>
               <div className="subrow"><span className="k">{user.paymentMethod === "Bénévole" ? "Accès offert jusqu’au" : "Abonnement payé jusqu’au"}</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
+              {user.stripeSubscriptionId && <ManageButton />}
             </div>
           ) : (
             <div className="panel">
