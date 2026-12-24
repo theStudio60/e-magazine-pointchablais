@@ -116,7 +116,11 @@ export async function POST(req: Request) {
         let end: string | null = inv.lines?.data?.[0]?.period?.end
           ? new Date(inv.lines.data[0].period.end * 1000).toISOString()
           : u.currentPeriodEnd;
-        const subId = (inv as unknown as { subscription?: string }).subscription;
+        // API récente : l'abonnement est dans inv.parent.subscription_details ; ancienne API : inv.subscription.
+        const sd = inv.parent?.subscription_details?.subscription;
+        const subId =
+          (typeof sd === "string" ? sd : sd?.id) ||
+          (inv as unknown as { subscription?: string }).subscription;
         if (subId) {
           try {
             const sub = await stripe.subscriptions.retrieve(subId);
