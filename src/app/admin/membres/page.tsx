@@ -203,7 +203,7 @@ export default function Membres() {
               <div className="field"><label>Nom</label><input name="name" type="text" /></div>
               <div className="field"><label>E-mail *</label><input name="email" type="email" required /></div>
               <div className="field"><label>Formule</label>
-                <select name="plan"><option value="">Aucune</option><option value="mensuel">Mensuel</option><option value="annuel">Annuel</option></select>
+                <select name="plan"><option value="">Aucune</option><option value="mensuel">Mensuel</option><option value="annuel">Annuel</option><option value="papier-numerique">Papier + numérique</option></select>
               </div>
               <div className="field"><label>Statut</label>
                 <select name="status"><option value="inactive">Inactif</option><option value="active">Actif (abonné)</option></select>
@@ -271,7 +271,7 @@ export default function Membres() {
               </>}
           <hr />
           <div className="lab">Formule</div>
-          {([["mensuel", "Mensuel"], ["annuel", "Annuel"], [null, "Aucune"]] as const).map(([k, l]) => (
+          {([["mensuel", "Mensuel"], ["annuel", "Annuel"], ["papier-numerique", "Papier + numérique"], [null, "Aucune"]] as const).map(([k, l]) => (
             <button key={String(k)} onClick={() => patch(menu.u.id, { plan: k })}>
               {l}{(menu.u.plan || null) === k && <span className="tick"><Icon name="check" size={16} /></span>}
             </button>

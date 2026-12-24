@@ -72,7 +72,7 @@ export const POST = safe(async (req: Request) => {
   const u = await createUser({
     email, passwordHash, name: name || "", address: "",
     role: role === "admin" ? "admin" : "user",
-    plan: plan === "mensuel" || plan === "annuel" ? plan : null,
+    plan: typeof plan === "string" && plan && (await getPack(plan)) ? plan : null,
     status: isActive ? "active" : "inactive",
     currentPeriodEnd: isActive ? new Date(now.getFullYear() + 1, now.getMonth(), now.getDate()).toISOString() : null,
     paymentMethod: isActive ? "Créé par l'admin" : undefined,
