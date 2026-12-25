@@ -31,7 +31,10 @@ const HTML = `
   .head img{height:42px}
   .head .btn-login{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-ink) 100%);color:#fff;border-radius:999px;
     padding:11px 24px 11px 18px;font-size:14.5px;box-shadow:0 10px 22px -10px rgba(14,63,83,.75)}
+  .head .btn-login{white-space:nowrap;flex:0 0 auto}
   .head .btn-login svg{flex:0 0 auto}
+  .head img{min-width:0;flex:0 1 auto}
+  @media(max-width:420px){.head{gap:12px}.head img{height:34px}.head .btn-login{padding:9px 15px 9px 12px;font-size:13.5px;gap:6px}}
   .head .btn-login:hover{box-shadow:0 16px 28px -10px rgba(14,63,83,.85)}
 
   /* hero */
