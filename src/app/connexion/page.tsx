@@ -118,8 +118,10 @@ export default function Connexion() {
       <footer>
         <div className="wrap ft">
           <span>© 2026 Le Point Chablais</span>
-          <span className="dot">·</span><a href="#">Conditions d&apos;abonnement</a>
-          <span className="dot">·</span><a href="#">Politique de confidentialité</a>
+          <span className="dot">·</span><a href="/conditions-vente">Conditions de vente</a>
+          <span className="dot">·</span><a href="/conditions-abonnement">Conditions d&apos;abonnement</a>
+          <span className="dot">·</span><a href="/confidentialite">Politique de confidentialité</a>
+          <span className="dot">·</span><a href="/mentions-legales">Mentions légales</a>
         </div>
       </footer>
     </main>
