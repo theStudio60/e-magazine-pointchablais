@@ -508,6 +508,10 @@ export async function recordStripeInvoice(p: {
 }): Promise<boolean> {
   if (!p.stripeInvoiceId) return false;
   return tx(async (c) => {
+    // Vérification préalable : un INSERT IGNORE refusé consomme quand même un id
+    // (et donc un numéro de facture), d'où des trous dans la numérotation.
+    const [exist] = await c.execute<RowDataPacket[]>("SELECT id FROM invoices WHERE stripe_invoice_id = ? LIMIT 1", [p.stripeInvoiceId]);
+    if (exist.length > 0) return false;
     const [res] = await c.execute<ResultSetHeader>(
       `INSERT IGNORE INTO invoices (stripe_invoice_id, user_id, user_name, user_email, amount, plan, status)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,

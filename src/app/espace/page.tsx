@@ -115,6 +115,17 @@ export default async function Espace({
   // Nom du pack de l'abonné (ex. « mensuel », « semestriel »).
   const planName = (settings.packs.find((p) => p.key === user.plan)?.name || user.plan || "").toLowerCase();
 
+  // Résiliation demandée depuis le portail Stripe : l'abonnement reste actif jusqu'à la fin de la période.
+  let cancelScheduled = false;
+  if (user.status === "active" && user.stripeSubscriptionId && stripeEnabled && stripe) {
+    try {
+      const s = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+      cancelScheduled = s.status !== "canceled" && (s.cancel_at_period_end || !!s.cancel_at);
+    } catch {
+      /* Stripe indisponible : on n'affiche simplement pas l'info */
+    }
+  }
+
   return (
     <main>
       <style dangerouslySetInnerHTML={{ __html: ESPACE_CSS + EXTRA_CSS }} />
@@ -187,10 +198,15 @@ export default async function Espace({
                 Abonnement {planName}{isPaperPack(user.plan || "") ? "" : " (numérique)"}
                 <span className="chip"><span className="dot"></span>Actif</span>
               </p>
+              {cancelScheduled && (
+                <p style={{ background: "#fff4e0", color: "#8a5a12", border: "1px solid #f0e2c4", borderRadius: 8, padding: "10px 14px", fontSize: 14, margin: "0 0 14px" }}>
+                  <b>Résiliation programmée.</b> Votre accès reste actif jusqu&apos;au {fmt(user.currentPeriodEnd)}, puis l&apos;abonnement ne sera pas renouvelé.
+                </p>
+              )}
               <div className="subrow"><span className="k">Date de fin d&apos;abonnement</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
               <div className="subrow"><span className="k">Méthode de paiement</span><span className="v">{user.paymentMethod || "—"}</span></div>
               <div className="subrow"><span className="k">{user.paymentMethod === "Bénévole" ? "Accès offert jusqu’au" : "Abonnement payé jusqu’au"}</span><span className="v">{fmt(user.currentPeriodEnd)}</span></div>
-              {user.stripeSubscriptionId && <ManageButton />}
+              {user.stripeSubscriptionId && <ManageButton cancelScheduled={cancelScheduled} />}
             </div>
           ) : (
             <div className="panel">
